@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 from setuptools import setup, find_packages
 
-__VERSION__ = [line for line in file('datatables/__init__.py', 'rb') \
+__VERSION__ = [line for line in open('datatables/__init__.py', encoding="utf-8") \
                if line.startswith('__VERSION__')][0].split(\
                '=')[1].strip().lstrip('\'').rstrip('\'')
 
