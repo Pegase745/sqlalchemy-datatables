@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 """Flask tutorial views."""
 from string import upper
 from flask import Flask, render_template, request, jsonify
@@ -42,6 +43,7 @@ def data():
     columns.append(ColumnDT('name', filter=upper))
     columns.append(ColumnDT('address.description'))
     columns.append(ColumnDT('created_at'))
+    columns.append(ColumnDT('example_hybrid'))
 
     # defining the initial query depending on your purpose
     query = db.session.query(User).join(Address).filter(Address.id > 14)

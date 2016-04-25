@@ -5,7 +5,7 @@ Basic example: a User has one or many Addresses.
 import datetime
 from flask import Flask
 from flask.ext.sqlalchemy import SQLAlchemy
-
+from sqlalchemy.ext.hybrid import hybrid_property
 app = Flask(__name__)
 app.config.from_pyfile('../app.cfg')
 db = SQLAlchemy(app)
@@ -31,6 +31,9 @@ class User(db.Model):
         """Give a unambiguous representation of an instance."""
         return '<%s#%s>' % (self.__class__.__name__, self.id)
 
+    @hybrid_property
+    def example_hybrid(self):
+	return len(self.name)
 
 class Address(db.Model):
 
