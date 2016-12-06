@@ -14,7 +14,7 @@ Added
   - Reimplement API to rely on SQLALchemy core functions.
   - Return error messages as 'error' property in result.
   - Add tearDown to the tests.
-  - support 'length=-1' to disable paging
+  - Support `length=-1` to disable paging.
 
 Changed
 ~~~~~~~
