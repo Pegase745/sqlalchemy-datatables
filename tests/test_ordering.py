@@ -77,8 +77,7 @@ class OrderingTest(BaseTest):
 
         if 'error' in res:
             # sqlite3 doesn't support nulls ordering
-            assert res['error'].startswith(
-                '(sqlite3.OperationalError) near "NULLS"')
+            assert 'sqlite3.OperationalError) near "NULLS"' in res['error']
 
         columns = [
             ColumnDT(User.id,),
