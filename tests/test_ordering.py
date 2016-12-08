@@ -7,16 +7,33 @@ from .models import User, Address
 
 class OrderingTest(BaseTest):
 
+    def setUp(self):
+        self.user51 = User(name='000_User')
+        self.user52 = User(name='zzz_User')
+        self.addr4 = Address(description='000_Address')
+        self.addr5 = Address(description='zzz_Address')
+        self.user53 = User(name='UserFirstAddress', address=self.addr4)
+        self.user54 = User(name='UserLastAddress', address=self.addr5)
+        self.session.add(self.user51)
+        self.session.add(self.user52)
+        self.session.add(self.user53)
+        self.session.add(self.user54)
+        self.session.commit()
+
+    def tearDown(self):
+
+        self.session.delete(self.user51)
+        self.session.delete(self.user52)
+        self.session.delete(self.user53)
+        self.session.delete(self.user54)
+        self.session.delete(self.addr4)
+        self.session.delete(self.addr5)
+        self.session.commit()
+
     """Class defining a test plan for ordering elements."""
 
     def test_ordering(self):
         """Test if it returns a list with the correct order."""
-        user51 = User(name='000_User')
-        user52 = User(name='zzz_User')
-
-        self.session.add(user51)
-        self.session.add(user52)
-        self.session.commit()
 
         columns = [
             ColumnDT(User.id,),
@@ -24,7 +41,7 @@ class OrderingTest(BaseTest):
 
         query = self.session.query().select_from(User)
 
-        # NULLS FIRST
+        # Descending
         params = self.create_dt_params(columns,
                                        order=[{"column": 1, "dir": "desc"}])
         rowTable = DataTables(params, query, columns)
@@ -32,11 +49,7 @@ class OrderingTest(BaseTest):
 
         assert res['data'][0]['1'] == 'zzz_User'
 
-        columns = [
-            ColumnDT(User.id,),
-            ColumnDT(User.name)]
-
-        # NULLS LAST
+        # Ascending
         params = self.create_dt_params(columns,
                                        order=[{"column": 1, "dir": "asc"}])
 
@@ -45,21 +58,8 @@ class OrderingTest(BaseTest):
 
         assert res['data'][0]['1'] == '000_User'
 
-        self.session.delete(user51)
-        self.session.delete(user52)
-        self.session.commit()
-
     def test_ordering_nulls(self):
         """Test if it returns a list with the correct nulls order."""
-        addr51 = Address(description='000_Address')
-        addr52 = Address(description='zzz_Address')
-
-        user51 = User(name='000_User', address=addr52)
-        user52 = User(name='zzz_User', address=addr51)
-
-        self.session.add(user51)
-        self.session.add(user52)
-        self.session.commit()
 
         columns = [
             ColumnDT(User.id,),
@@ -98,22 +98,8 @@ class OrderingTest(BaseTest):
             assert res['error'].startswith(
                 '(sqlite3.OperationalError) near "NULLS"')
 
-        self.session.delete(user51)
-        self.session.delete(user52)
-        self.session.commit()
-
     def test_ordering_relation(self):
         """Test if it returns a list when ordering a foreign key."""
-        addr51 = Address(description='000_Address')
-        addr52 = Address(description='zzz_Address')
-
-        user51 = User(name='000_User', address=addr52)
-        user52 = User(name='zzz_User', address=addr51)
-
-        self.session.add(user51)
-        self.session.add(user52)
-        self.session.commit()
-
         columns = [
             ColumnDT(User.id,),
             ColumnDT(User.name),
@@ -122,13 +108,13 @@ class OrderingTest(BaseTest):
 
         query = self.session.query().select_from(User).join(Address)
 
-        # NULLS FIRST
+        # Descending
         params = self.create_dt_params(columns,
                                        order=[{"column": 2, "dir": "desc"}])
         rowTable = DataTables(params, query, columns)
         res = rowTable.output_result()
 
-        assert res['data'][0]['1'] == '000_User'
+        assert res['data'][0]['1'] == 'UserLastAddress'
         assert res['data'][0]['2'] == 'zzz_Address'
 
         columns = [
@@ -137,16 +123,12 @@ class OrderingTest(BaseTest):
             ColumnDT(Address.description),
             ColumnDT(User.created_at)]
 
-        # NULLS LAST
+        # Ascending
         params = self.create_dt_params(columns,
                                        order=[{"column": 2, "dir": "asc"}])
 
         rowTable = DataTables(params, query, columns)
         res = rowTable.output_result()
 
-        assert res['data'][0]['1'] == 'zzz_User'
+        assert res['data'][0]['1'] == 'UserFirstAddress'
         assert res['data'][0]['2'] == '000_Address'
-
-        self.session.delete(user51)
-        self.session.delete(user52)
-        self.session.commit()

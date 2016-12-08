@@ -30,35 +30,6 @@ class FieldsTest(BaseTest):
         assert 'Address' in res['data'][0]
         assert 'Created at' in res['data'][0]
 
-    def test_fields_filtering(self):
-        """Test if result's are filtered from global search field."""
-        user51 = User(name='User 51')
-        user52 = User(name='User 52')
-
-        self.session.add(user51)
-        self.session.add(user52)
-        self.session.commit()
-
-        columns = [
-            ColumnDT(User.id,),
-            ColumnDT(User.name)]
-
-        query = self.session.query().select_from(User)
-
-        params = self.create_dt_params(
-            columns, search='51')
-        rowTable = DataTables(params, query, columns)
-        res = rowTable.output_result()
-
-        assert len(res['data']) == 1
-        assert res['recordsTotal'] == '52'
-        assert res['recordsFiltered'] == '1'
-        assert res['data'][0]['1'] == 'User 51'
-
-        self.session.delete(user51)
-        self.session.delete(user52)
-        self.session.commit()
-
     def test_fields_search_filters(self):
         query = self.session.query()
 
@@ -95,15 +66,59 @@ class FieldsTest(BaseTest):
 
         assert len(res['data']) == 10
 
-    def test_fields_global_search_filtering_with_regex(self):
-        """Test if result's are filtered from global search field."""
-        user51 = User(name='Run To')
-        user52 = User(name='Feeeeear Of')
 
-        self.session.add(user51)
-        self.session.add(user52)
+class FieldsTest2(BaseTest):
+
+    def setUp(self):
+        self.user51 = User(name='User 51')
+        self.user52 = User(name='User 52')
+
+        self.session.add(self.user51)
+        self.session.add(self.user52)
         self.session.commit()
 
+    def tearDown(self):
+        self.session.delete(self.user51)
+        self.session.delete(self.user52)
+        self.session.commit()
+
+    def test_fields_filtering(self):
+        """Test if result's are filtered from global search field."""
+
+        columns = [
+            ColumnDT(User.id,),
+            ColumnDT(User.name)]
+
+        query = self.session.query().select_from(User)
+
+        params = self.create_dt_params(
+            columns, search='51')
+        rowTable = DataTables(params, query, columns)
+        res = rowTable.output_result()
+
+        assert len(res['data']) == 1
+        assert res['recordsTotal'] == '52'
+        assert res['recordsFiltered'] == '1'
+        assert res['data'][0]['1'] == 'User 51'
+
+
+class FieldsTest3(BaseTest):
+
+    def setUp(self):
+        self.user51 = User(name='Run To')
+        self.user52 = User(name='Feeeeear Of')
+
+        self.session.add(self.user51)
+        self.session.add(self.user52)
+        self.session.commit()
+
+    def tearDown(self):
+        self.session.delete(self.user51)
+        self.session.delete(self.user52)
+        self.session.commit()
+
+    def test_fields_global_search_filtering_with_regex(self):
+        """Test if result's are filtered from global search field."""
         columns = [
             ColumnDT(User.id,),
             ColumnDT(User.name)]
@@ -126,17 +141,20 @@ class FieldsTest(BaseTest):
             assert res['recordsFiltered'] == '1'
             assert res['data'][0]['1'] == 'Feeeeear Of'
 
-        self.session.delete(user51)
-        self.session.delete(user52)
+
+class FieldsTest3(BaseTest):
+
+    def setUp(self):
+        self.user51 = User(name='User 51')
+        self.session.add(self.user51)
+        self.session.commit()
+
+    def tearDown(self):
+        self.session.delete(self.user51)
         self.session.commit()
 
     def test_column_not_searchable(self):
         """Test if a column is not searchable."""
-        user51 = User(name='User 51')
-
-        self.session.add(user51)
-        self.session.commit()
-
         columns = [
             ColumnDT(User.id, mData='ID'),
             ColumnDT(User.name, mData='Username', global_search=False)]
