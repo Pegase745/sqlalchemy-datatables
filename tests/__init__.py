@@ -18,7 +18,7 @@ class BaseTest(unittest.TestCase):
     def setUpClass(cls):
         """Set up fake database session before all tests."""
         cls.engine = create_engine(
-            'sqlite://', echo=False)  # echo=True for debug
+            'sqlite:///db.sqlite', echo=False)  # echo=True for debug
         Base.metadata.create_all(cls.engine)
         Session = sessionmaker(bind=cls.engine)
         cls.session = Session()
