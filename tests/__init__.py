@@ -26,7 +26,7 @@ class BaseTest(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        """Set up fake database session before all tests."""
+        """Tear down database session after all tests."""
         Base.metadata.drop_all(cls.engine)
 
     @classmethod
