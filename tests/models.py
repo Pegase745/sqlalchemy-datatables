@@ -17,7 +17,7 @@ class User(Base):
     __tablename__ = 'users'
 
     id = Column(Integer, primary_key=True)
-    name = Column(String, unique=True)
+    name = Column(String)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     birthday = Column(Date)
     address = relationship('Address', uselist=False, backref=backref('user'))
@@ -48,7 +48,7 @@ class Address(Base):
     __tablename__ = 'addresses'
 
     id = Column(Integer, primary_key=True)
-    description = Column(String, unique=True)
+    description = Column(String)
     user_id = Column(Integer, ForeignKey('users.id'))
 
     def __unicode__(self):
