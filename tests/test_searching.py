@@ -72,6 +72,31 @@ def test_yadcf_range_number_gt(session):
     assert res["yadcf_data_0"] == (1, 50)
 
 
+def test_yadcf_range_number_empty_query(session):
+    columns = [ColumnDT(User.id, search_method="yadcf_range_number")]
+    query = session.query().select_from(User).filter(User.id < 0)
+    res = DataTables(create_dt_params(columns), query, columns).output_result()
+    assert "error" not in res
+    assert res["data"] == []
+    assert "yadcf_data_0" not in res
+
+
+def test_yadcf_range_slider_null_values(session):
+    columns = [
+        ColumnDT(
+            func.nullif(User.id, User.id),
+            search_method="yadcf_range_number_slider",
+        ),
+        ColumnDT(User.id - 1, search_method="yadcf_range_number"),
+    ]
+    query = session.query().select_from(User)
+    res = DataTables(create_dt_params(columns), query, columns).output_result()
+    assert "error" not in res
+    assert res["recordsFiltered"] == "50"
+    assert "yadcf_data_0" not in res
+    assert res["yadcf_data_1"] == (0, 49)
+
+
 def test_yadcf_range_number_lt(session):
     res = get_result(
         session=session,

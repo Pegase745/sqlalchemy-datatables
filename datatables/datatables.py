@@ -78,6 +78,9 @@ class DataTables:
                 v = query.add_columns(
                     func.min(col.sqla_expr), func.max(col.sqla_expr)
                 ).one()
+                # MIN and MAX return NULL for empty or all-NULL columns.
+                if v[0] is None or v[1] is None:
+                    continue
                 self.yadcf_params.append(
                     ("yadcf_data_{:d}".format(i), (math.floor(v[0]), math.ceil(v[1])))
                 )
